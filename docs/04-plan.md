@@ -19,7 +19,7 @@ No dates are given: the discussion date and team size are not known (O-03). Mile
 | Task | Goal | Requirements | Depends on | Accepted when |
 |---|---|---|---|---|
 | T04 | Migrations for all tables, indexes and RLS | DATA-01, NFR-03, NFR-04 | T03 | Anonymous can read published rows only and write nothing; a test proves it |
-| T05 | Admin sign-in, sign-out, password reset, 60-minute idle expiry, protected routes | FR-AD-01, FR-AD-12 | T04 | No sign-up path; `/admin` redirects when signed out; idle session expires |
+| T05 | Admin sign-in, sign-out, 60-minute idle expiry, protected routes | FR-AD-01, FR-AD-12 | T04 | No sign-up path; `/admin` redirects when signed out; idle session expires |
 
 ### M2 – Shell
 | Task | Goal | Requirements | Depends on | Accepted when |

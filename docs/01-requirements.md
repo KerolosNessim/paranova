@@ -125,7 +125,7 @@ Visitor accounts, comments, likes, ratings; multiple admin roles; payments, subs
 | A-01 | Duration is shown for every type and read from the media provider | FR-H-05, FR-AD-05 |
 | A-02 | Numbers use 123 digits in Arabic too | FR-G-02 |
 | A-03 | Admin session expires after 60 minutes of inactivity | FR-AD-12 |
-| A-04 | Password reset by email | FR-AD-01 |
+| A-04 | Removed: there is no password reset in the app (decided 2026-12-26). The password is changed from Supabase. | FR-AD-01 |
 | A-05 | The Admin account is created manually in Supabase | FR-AD-01 |
 | A-06 | "Latest Releases" shows 10 items | FR-H-03 |
 | A-07 | Audio episodes show the cover image in the player | FR-P-02 |

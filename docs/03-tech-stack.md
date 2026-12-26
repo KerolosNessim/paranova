@@ -17,7 +17,7 @@ Versions are the latest on npm on 2026-12-26 unless a reason is given. Inputs: [
 | Icons | lucide-react 1.96.0 | Outline, one color, as the guidelines ask | Icon font: loads unused glyphs |
 | Database | Supabase PostgreSQL, `@supabase/supabase-js` 2.121.0, `@supabase/ssr` 0.12.7 | Required by CON-01; RLS (NFR-03) | Prisma: a direct connection skips RLS by default |
 | Migrations | Supabase CLI 3.8.0, SQL files | Schema, policies and functions in one place | Dashboard edits: not reproducible |
-| Auth | Supabase Auth, sign-up disabled | FR-AD-01, password reset built in | Auth.js: second auth system |
+| Auth | Supabase Auth, sign-up disabled | FR-AD-01 | Auth.js: second auth system |
 | Search | `pg_trgm` plus a normalizing SQL function for Arabic diacritics | DATA-02, FR-SR-03 | Algolia: another service and copy of the data |
 | Forms | react-hook-form 7.94.0, Zod 4.6.7 | Repeating credits and timestamps; one schema for client and server | Hand-written state: error-prone here |
 | Mux | `@mux/ts` 16.8.0, `@mux/mux-player-react` 3.14.1, `@mux/mux-uploader-react` 1.6.1 | Direct upload from the browser; webhook reports duration | `@mux/mux-node`: deprecated, renamed to `@mux/ts` |

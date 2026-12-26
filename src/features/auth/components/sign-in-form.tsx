@@ -5,7 +5,6 @@ import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Link } from "@/i18n/navigation";
 import { signIn } from "../actions";
 
 export function SignInForm() {
@@ -27,7 +26,6 @@ export function SignInForm() {
           <Input id="password" name="password" type="password" autoComplete="current-password" required dir="ltr" className="h-11" />
         </Field>
         {!state.ok && <FieldError>{t("invalid")}</FieldError>}
-        <Link href="/admin/forgot" className="flex min-h-11 items-center underline underline-offset-4">{t("forgot")}</Link>
         <Button type="submit" size="lg" disabled={pending}>{t(pending ? "signingIn" : "signIn")}</Button>
       </FieldGroup>
     </form>

@@ -24,8 +24,8 @@ export default async function proxy(request: NextRequest) {
     },
   });
   const { data } = await supabase.auth.getUser();
-  // Reachable signed out: sign-in and the two password reset pages.
-  const signInPage = /\/admin\/(sign-in|forgot|reset)$/.test(request.nextUrl.pathname);
+  // The only admin page reachable signed out.
+  const signInPage = /\/admin\/sign-in$/.test(request.nextUrl.pathname);
   const allowed = isAdmin(data.user) && !isIdleExpired(request.cookies.get(SEEN_COOKIE)?.value);
   if (data.user && !allowed && !signInPage) await supabase.auth.signOut();
 
