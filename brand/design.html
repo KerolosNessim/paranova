@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PARANOVA design reference</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;700&display=swap">
+<link rel="stylesheet" href="tokens.css">
+<link rel="icon" href="logo/icon.svg">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--brand-bg);color:var(--brand-text);font:var(--text-base)/1.6 var(--font-body)}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:3px solid var(--brand-focus);outline-offset:3px}
+h1,h2,h3{line-height:1.35}
+.bar{display:flex;align-items:center;gap:var(--space-6);padding:var(--space-4) 4vw;position:sticky;top:0;background:var(--brand-bg);z-index:2;flex-wrap:wrap}
+.bar img{height:22px;display:block}
+.bar nav{display:flex;gap:var(--space-6);flex:1;flex-wrap:wrap}
+.bar nav a{color:var(--brand-muted)}
+.bar nav a[aria-current]{color:var(--brand-text);border-bottom:2px solid var(--brand-accent)}
+button,.btn,input{font:inherit;border-radius:var(--brand-radius-md);min-height:44px;padding:0 var(--space-4);border:1px solid var(--brand-muted);background:transparent;color:var(--brand-text);cursor:pointer;display:inline-flex;align-items:center;gap:var(--space-2)}
+.primary{background:var(--brand-accent);border-color:var(--brand-accent);color:var(--brand-on-accent);font-weight:700}
+input{cursor:auto;background:var(--brand-surface)}
+.shot{background:var(--brand-surface);position:relative;overflow:hidden;aspect-ratio:16/9;border-radius:var(--brand-radius-md);display:grid;place-items:center;color:var(--brand-muted);font-size:var(--text-sm)}
+.shot::before{content:"";position:absolute;inset:0;background:linear-gradient(var(--a,160deg),transparent 55%,rgb(127 127 127/.18) 55%)}
+.hero{position:relative;height:min(72vh,680px);min-height:420px}
+.slide{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity var(--duration-slow) var(--ease),visibility var(--duration-slow)}
+.slide.on{opacity:1;visibility:visible}
+.slide .shot{position:absolute;inset:0;aspect-ratio:auto;border-radius:0}
+.copy{position:absolute;bottom:var(--space-16);inset-inline:4vw;max-width:36rem;display:grid;gap:var(--space-3);justify-items:start}
+.copy h1{font-size:var(--text-2xl)}
+.dots{position:absolute;bottom:var(--space-4);inset-inline-start:4vw;display:flex;gap:var(--space-2)}
+.dots button{min-height:24px;width:40px;padding:0;border:0;background:linear-gradient(var(--brand-muted),var(--brand-muted)) center/100% 4px no-repeat}
+.dots button[aria-pressed=true]{background-image:linear-gradient(var(--brand-accent),var(--brand-accent))}
+.rail{padding-top:var(--space-8)}
+.head{display:flex;justify-content:space-between;align-items:center;padding:0 4vw var(--space-3)}
+.track{display:flex;gap:var(--space-4);overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:4vw;padding:var(--space-2) 4vw var(--space-4)}
+.track>*{flex:0 0 clamp(220px,24vw,360px);scroll-snap-align:start}
+.track.tall>*{flex-basis:clamp(150px,14vw,220px)}
+.card h3{font-size:var(--text-base);margin-top:var(--space-2)}
+.card p{color:var(--brand-muted);font-size:var(--text-sm)}
+.card .shot{transition:transform var(--duration-fast) var(--ease)}
+.card:hover .shot,.card:focus-visible .shot{transform:scale(1.04)}
+.tall .shot,.shot.tall{aspect-ratio:9/16}
+.page{padding:var(--space-8) 4vw;display:grid;gap:var(--space-6);grid-template-columns:minmax(0,1fr)}
+.page h1{font-size:var(--text-xl)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:var(--space-6) var(--space-4)}
+.grid.mixed{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));align-items:start}
+.split{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:var(--space-8);align-items:start}
+.split>div{display:grid;gap:var(--space-4)}
+.panel{background:var(--brand-surface);border-radius:var(--brand-radius-md);padding:var(--space-6)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:var(--space-2) var(--space-6)}
+dt{color:var(--brand-muted)}
+.times{list-style:none}
+.times button{border:0;width:100%;gap:var(--space-4);padding:0}
+.times b{color:var(--brand-accent)}
+.chips,.tools{display:flex;gap:var(--space-2);flex-wrap:wrap}
+.chips [aria-pressed=true]{border-color:var(--brand-accent);color:var(--brand-accent)}
+.team{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:var(--space-4)}
+.team .shot{aspect-ratio:1}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:560px}
+th,td{text-align:start;padding:var(--space-3);border-bottom:1px solid var(--brand-surface)}
+th{color:var(--brand-muted);font-weight:400}
+footer{padding:var(--space-16) 4vw var(--space-8);display:grid;gap:var(--space-3);justify-items:start;color:var(--brand-muted)}
+footer img{height:28px}
+@media(max-width:760px){.split{grid-template-columns:minmax(0,1fr)}.bar{gap:var(--space-3)}.bar nav{order:3;flex-basis:100%;gap:var(--space-4);overflow-x:auto;flex-wrap:nowrap;font-size:var(--text-sm)}.bar nav a{white-space:nowrap}.bar .tools{margin-inline-start:auto}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a href="#home"><img src="logo/horizontal.svg" alt="PARANOVA"></a>
+  <nav id="nav"></nav>
+  <div class="tools"><button id="search" type="button"></button><button id="lang" type="button"></button><button id="theme" type="button"></button></div>
+</header>
+<main id="main"></main>
+<footer><img src="logo/horizontal.svg" alt="PARANOVA"><p id="foot"></p><a id="admin" href="#admin"></a></footer>
+<script>
+// Design reference only: sample content, no real data.
+const T = {
+ ar:{nav:['الرئيسية','وثائقيات','بودكاست','اسكتشات','من نحن','لوحة التحكم'],search:'بحث',other:'English',light:'فاتح',dark:'غامق',promo:'شاهد البرومو',watch:'شاهد',still:'لقطة',latest:'أحدث الأعمال',doc:'وثائقي',pod:'بودكاست',sk:'اسكتش',prev:'السابق',next:'التالي',all:'الكل',foot:'أعمال طلبة أكاديمية الإعلام. المحتوى هنا عينات للتصميم.',
+  heroes:[['حكايات طلبة الإعلام على الشاشة الكبيرة','فريق من طلبة أكاديمية الإعلام. وثائقيات وبودكاست واسكتشات من صنعنا.'],['آخر ورشة في الحي','وثائقي عن حرفة على وشك تختفي.'],['ميكروفون مفتوح','حلقة جديدة عن أول يوم في الشغل.']],
+  titles:['آخر ورشة في الحي','ضوء الفجر','ميكروفون مفتوح','خمس دقايق','طريق المحطة','صوت البلد'],
+  synopsis:'قصة صانع أقفاص في حي قديم، وسؤال مين هيكمّل بعده.',credits:[['الإخراج','اسم الطالب'],['التصوير','اسم الطالب'],['المونتاج','اسم الطالب'],['الكتابة','اسم الطالب']],topics:['مقدمة','أول يوم تصوير','المونتاج','أسئلة المستمعين'],story:'قصة التأسيس ورؤية المحتوى تتكتب من لوحة التحكم.',team:'الفريق',member:'اسم العضو',role:'الدور',series:['يوميات','مواقف'],
+  cols:['العنوان','النوع','الحالة','المشاهدات',''],pub:'منشور',draft:'مسودة',add:'إضافة محتوى',edit:'تعديل',find:'ابحث في المحتوى'},
+ en:{nav:['Home','Documentaries','Podcasts','Sketches','About Us','Dashboard'],search:'Search',other:'العربية',light:'Light',dark:'Dark',promo:'Watch promo',watch:'Watch',still:'Still',latest:'Latest Releases',doc:'Documentary',pod:'Podcast',sk:'Sketch',prev:'Previous',next:'Next',all:'All',foot:'Work by Media Academy students. All content here is sample material.',
+  heroes:[['Student stories on the big screen','A team of Media Academy students. Documentaries, podcasts and sketches, made by us.'],['The last workshop','A documentary about a craft that is about to disappear.'],['Open mic','A new episode about the first day at work.']],
+  titles:['The last workshop','Dawn light','Open mic','Five minutes','Station road','Voice of town'],
+  synopsis:'A cage maker in an old neighbourhood, and the question of who comes after him.',credits:[['Director','Student name'],['Camera','Student name'],['Editing','Student name'],['Writing','Student name']],topics:['Introduction','First shooting day','Editing','Listener questions'],story:'The founding story and content vision are written from the dashboard.',team:'Team',member:'Member name',role:'Role',series:['Diaries','Moments'],
+  cols:['Title','Type','Status','Views',''],pub:'Published',draft:'Draft',add:'Add content',edit:'Edit',find:'Search content'}
+};
+const routes=['home','docs','podcasts','sketches','about','admin'];
+const $=s=>document.querySelector(s), root=document.documentElement;
+let lang='ar', slide=0, timer;
+const t=()=>T[lang];
+const shot=(i,extra='')=>`<div class="shot ${extra}" style="--a:${120+i*37}deg">${t().still}</div>`;
+const card=(i,type,href,tall='')=>`<a class="card" href="#${href}">${shot(i,tall)}<h3>${t().titles[i%6]}</h3><p>${type} · ${4+i*3}:${10+i*5}</p></a>`;
+const rail=(name,cards,cls='')=>`<section class="rail"><div class="head"><h2>${name}</h2><div class="tools"><button data-go="-1" aria-label="${t().prev}">${lang==='ar'?'→':'←'}</button><button data-go="1" aria-label="${t().next}">${lang==='ar'?'←':'→'}</button></div></div><div class="track ${cls}">${cards}</div></section>`;
+const many=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+const views={
+ home:()=>{const x=t(),n=x.nav;return `<div class="hero">${x.heroes.map((h,i)=>`<div class="slide">${shot(i)}<div class="copy"><h1>${h[0]}</h1><p>${h[1]}</p><a class="btn primary" href="#watch">▶ ${i?x.watch:x.promo}</a></div></div>`).join('')}<div class="dots">${x.heroes.map((h,i)=>`<button data-dot="${i}" aria-label="${h[0]}"></button>`).join('')}</div></div>
+  ${rail(x.latest,many(8,i=>card(i,[x.doc,x.pod,x.sk][i%3],['watch','episode','sketches'][i%3])))}${rail(n[1],many(6,i=>card(i,x.doc,'watch')))}${rail(n[2],many(6,i=>card(i+2,x.pod,'episode')))}${rail(n[3],many(9,i=>card(i+1,x.sk,'sketches')),'tall')}`},
+ docs:()=>`<div class="page"><h1>${t().nav[1]}</h1><div class="chips">${[t().all,'2026','2025'].map((c,i)=>`<button aria-pressed="${!i}">${c}</button>`).join('')}</div><div class="grid">${many(9,i=>card(i,'2026','watch'))}</div></div>`,
+ watch:()=>`<div class="page">${shot(0)}<div class="split"><div><h1>${t().titles[0]}</h1><p>${t().synopsis}</p></div><dl class="panel">${t().credits.map(c=>`<dt>${c[0]}</dt><dd>${c[1]}</dd>`).join('')}</dl></div></div>`,
+ podcasts:()=>`<div class="page"><h1>${t().nav[2]}</h1><div class="grid">${many(6,i=>card(i+2,t().pod,'episode'))}</div></div>`,
+ episode:()=>`<div class="page"><div class="split"><div>${shot(2)}<h1>${t().titles[2]}</h1><p>${t().heroes[2][1]}</p></div><ul class="panel times">${t().topics.map((x,i)=>`<li><button><b>${i*7}:00</b>${x}</button></li>`).join('')}</ul></div></div>`,
+ sketches:()=>`<div class="page"><h1>${t().nav[3]}</h1><div class="chips">${[t().all,...t().series].map((c,i)=>`<button aria-pressed="${!i}">${c}</button>`).join('')}</div><div class="grid mixed">${many(8,i=>card(i,t().sk,'sketches',i%3?'tall':''))}</div></div>`,
+ about:()=>`<div class="page">${shot(5)}<h1>${t().nav[4]}</h1><p>${t().story}</p><h2>${t().team}</h2><div class="team">${many(5,i=>`<div>${shot(i)}<h3>${t().member}</h3><p>${t().role}</p></div>`)}</div></div>`,
+ admin:()=>{const x=t();return `<div class="page"><h1>${x.nav[5]}</h1><div class="tools"><input type="search" aria-label="${x.find}" placeholder="${x.find}"><button class="primary">${x.add}</button></div><div class="scroll"><table><tr>${x.cols.map(c=>`<th>${c}</th>`).join('')}</tr>${many(6,i=>`<tr><td>${x.titles[i]}</td><td>${[x.doc,x.pod,x.sk][i%3]}</td><td>${i%4===3?x.draft:x.pub}</td><td>${i%4===3?0:340-i*41}</td><td><button>${x.edit}</button></td></tr>`)}</table></div></div>`}
+};
+const parent={watch:'docs',episode:'podcasts'};
+function show(i){slide=i;document.querySelectorAll('.slide').forEach((s,n)=>s.classList.toggle('on',n===i));document.querySelectorAll('[data-dot]').forEach((d,n)=>d.setAttribute('aria-pressed',n===i))}
+function render(){
+  const view=views[location.hash.slice(1)]?location.hash.slice(1):'home', x=t();
+  clearInterval(timer);
+  root.lang=lang;root.dir=lang==='ar'?'rtl':'ltr';
+  $('#admin').textContent=x.nav[5];$('#nav').innerHTML=routes.slice(0,5).map((r,i)=>`<a href="#${r}" ${(parent[view]||view)===r?'aria-current="page"':''}>${x.nav[i]}</a>`).join('');
+  $('#search').textContent=x.search;$('#lang').textContent=x.other;$('#theme').textContent=root.dataset.theme==='dark'?x.light:x.dark;$('#foot').textContent=x.foot;
+  $('#main').innerHTML=views[view]();
+  if(view==='home'){show(0);if(!matchMedia('(prefers-reduced-motion: reduce)').matches)timer=setInterval(()=>{if(!$('.hero:hover')&&!$('.hero:focus-within'))show((slide+1)%3)},6000)}
+  scrollTo(0,0);
+}
+$('#lang').onclick=()=>{lang=lang==='ar'?'en':'ar';render()};
+$('#theme').onclick=()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';$('#theme').textContent=root.dataset.theme==='dark'?t().light:t().dark};
+$('#main').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.dot)show(+b.dataset.dot);
+  if(b.dataset.go){const tr=b.closest('.rail').querySelector('.track');tr.scrollBy({left:b.dataset.go*tr.clientWidth*.8*(lang==='ar'?-1:1),behavior:'smooth'})}};
+addEventListener('hashchange',render);render();
+</script>
+</body>
+</html>

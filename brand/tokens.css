@@ -1,0 +1,44 @@
+/* PARANOVA design tokens. Dark is the default theme (FR-G-03). */
+:root {
+  --brand-bg: #0B0B0C;
+  --brand-surface: #17171A;
+  --brand-text: #F3F4F5;
+  --brand-muted: #A2A4A9;
+  --brand-accent: #FF4D55;
+  --brand-on-accent: #140002;
+  --brand-logo: #E5202E;
+  --brand-focus: var(--brand-text);
+  --font-display: var(--font-anybody, "Anybody"), var(--font-alexandria, "Alexandria"), system-ui, sans-serif;
+  --font-body: var(--font-alexandria, "Alexandria"), system-ui, sans-serif;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
+  --text-2xl: clamp(2rem, 1.3rem + 2.8vw, 3.5rem);
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --brand-radius-sm: 2px;
+  --brand-radius-md: 6px;
+  --duration-fast: 150ms;
+  --duration-slow: 500ms;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+[data-theme="light"] {
+  --brand-bg: #EDF0F2;
+  --brand-surface: #FFFFFF;
+  --brand-text: #141518;
+  --brand-muted: #54575E;
+  --brand-accent: #B80F1F;
+  --brand-on-accent: #FFFFFF;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --duration-fast: 0ms; --duration-slow: 0ms; }
+}
