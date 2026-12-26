@@ -314,5 +314,11 @@
     "empty": "No results. Try a shorter word or another type.",
     "failed": "Search did not work. Try again.",
     "count": "{count, plural, one {# result} other {# results}}"
+  },
+  "states": {
+    "loading": "Loading…",
+    "title": "This scene is missing",
+    "lead": "The link is wrong, or this work isn’t published right now. Pick up from here:",
+    "backToContent": "Back to content"
   }
 }
