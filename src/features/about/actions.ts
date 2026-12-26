@@ -2,6 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { cloudinaryAsset } from "@/lib/asset-ids";
+import { removeUnused } from "@/lib/assets";
 import { requireAdmin } from "@/lib/supabase";
 
 const text = z.string().trim().max(5000);
@@ -32,7 +34,10 @@ export async function saveSettings(input: unknown) {
   const supabase = await requireAdmin();
   const parsed = settings.safeParse(input);
   if (!parsed.success) return { ok: false };
+  const before = await supabase.from("site_settings").select("value").eq("key", "promo").maybeSingle();
   const { error } = await supabase.from("site_settings").upsert(Object.entries(parsed.data).map(([key, value]) => ({ key, value })));
+  const promo = before.data?.value as { url?: string; poster?: string } | undefined;
+  if (!error) await removeUnused(supabase, [cloudinaryAsset(promo?.url), cloudinaryAsset(promo?.poster)]).catch(() => false);
   refresh();
   return { ok: !error };
 }
@@ -41,15 +46,18 @@ export async function saveMember(id: string | null, input: unknown) {
   const supabase = await requireAdmin();
   const parsed = member.safeParse(input);
   if (!parsed.success) return { ok: false };
+  const before = id ? await supabase.from("team_members").select("photo_url").eq("id", z.guid().parse(id)).maybeSingle() : null;
   const table = supabase.from("team_members");
-  const { error } = await (id ? table.update(parsed.data).eq("id", z.guid().parse(id)) : table.insert(parsed.data));
+  const { error } = await (id ? table.update(parsed.data).eq("id", id) : table.insert(parsed.data));
+  if (!error) await removeUnused(supabase, [cloudinaryAsset(before?.data?.photo_url)]).catch(() => false);
   refresh();
   return { ok: !error };
 }
 
 export async function deleteMember(id: string) {
   const supabase = await requireAdmin();
-  const { error } = await supabase.from("team_members").delete().eq("id", z.guid().parse(id));
+  const { data, error } = await supabase.from("team_members").delete().eq("id", z.guid().parse(id)).select("photo_url").single();
+  if (!error) await removeUnused(supabase, [cloudinaryAsset(data.photo_url)]).catch(() => false);
   refresh();
   return { ok: !error };
 }

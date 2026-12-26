@@ -16,15 +16,15 @@ export async function signCloudinary() {
   };
 }
 
-async function mux(path: string, body?: unknown) {
+async function mux(path: string, body?: unknown, method = body ? "POST" : "GET") {
   const auth = Buffer.from(`${process.env.MUX_TOKEN_ID}:${process.env.MUX_TOKEN_SECRET}`).toString("base64");
   const res = await fetch(`https://api.mux.com/video/v1/${path}`, {
-    method: body ? "POST" : "GET",
+    method,
     headers: { Authorization: `Basic ${auth}`, "Content-Type": "application/json" },
     body: body ? JSON.stringify(body) : undefined,
     cache: "no-store",
   });
-  return res.ok ? (await res.json()).data : null;
+  return res.ok && res.status !== 204 ? (await res.json()).data : null;
 }
 
 export async function createMuxUpload() {
@@ -42,8 +42,9 @@ export async function getMuxAsset(uploadId: string) {
   if (!upload || ["errored", "cancelled", "timed_out"].includes(upload.status)) return { state: "error" as const };
   if (!upload.asset_id) return { state: "pending" as const };
   const asset = await mux(`assets/${encodeURIComponent(upload.asset_id)}`);
+  if (asset?.status === "errored") await mux(`assets/${encodeURIComponent(upload.asset_id)}`, undefined, "DELETE");
   if (!asset || asset.status === "errored") return { state: "error" as const };
-  if (asset.status !== "ready") return { state: "pending" as const };
+  if (asset.status !== "ready") return { state: "pending" as const, assetId: asset.id as string };
   return {
     state: "ready" as const,
     assetId: asset.id as string,

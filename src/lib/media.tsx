@@ -1,18 +1,18 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { send } from "./send";
 import { signCloudinary } from "./uploads";
 
 const MuxPlayer = dynamic(() => import("@mux/mux-player-react"), { ssr: false });
 
-export async function toCloudinary(file: File, resource: "image" | "video") {
+export async function toCloudinary(file: File, resource: "image" | "video", onProgress: (percent: number) => void) {
   const { signature, timestamp, folder, apiKey, cloudName } = await signCloudinary();
   const body = new FormData();
   body.append("file", file);
   Object.entries({ signature, timestamp: String(timestamp), folder, api_key: apiKey }).forEach(([k, v]) => body.append(k, v));
-  const res = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/${resource}/upload`, { method: "POST", body });
-  if (!res.ok) throw new Error("upload");
-  return (await res.json()) as { secure_url: string; public_id: string; duration?: number };
+  const res = await send("POST", `https://api.cloudinary.com/v1_1/${cloudName}/${resource}/upload`, body, onProgress);
+  return JSON.parse(res) as { secure_url: string; public_id: string; duration?: number };
 }
 
 /** Plays a Mux stream, a Cloudinary file or a local blob. */

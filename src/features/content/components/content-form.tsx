@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { PlusIcon, Trash2Icon } from "lucide-react";
 import { Dropzone } from "@/components/dropzone";
+import { UploadProgress } from "@/components/upload-progress";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -14,7 +15,10 @@ import { formatDuration, parseDuration } from "@/lib/format";
 import { saveContent } from "../actions";
 import { ROLES, STATUSES, TYPES, type ContentInput, type ContentType } from "../schema";
 import { MediaPreview, toCloudinary } from "@/lib/media";
+import { sendInChunks } from "@/lib/send";
 import { createMuxUpload, getMuxAsset } from "@/lib/uploads";
+import type { Asset } from "@/lib/asset-ids";
+import { useUploadCleanup } from "@/lib/use-upload-cleanup";
 
 export type Show = { id: string; kind: "podcast" | "sketch_series"; name_ar: string; name_en: string };
 type Media = Pick<ContentInput, "media_source" | "media_kind" | "media_asset_id" | "media_url" | "duration_seconds">;
@@ -23,18 +27,20 @@ export type Content = ContentInput & { id: string };
 const MB = 1024 * 1024;
 const noMedia: Media = { media_source: null, media_kind: "video", media_asset_id: null, media_url: null, duration_seconds: null };
 
-async function toMux(file: File) {
+async function toMux(file: File, onProgress: (percent: number) => void, onAsset: (asset: Asset) => void) {
   const upload = await createMuxUpload();
-  if (!upload) throw new Error("upload");
-  if (!(await fetch(upload.url, { method: "PUT", body: file })).ok) throw new Error("upload");
+  if (!upload) throw new Error("Mux: no upload link");
+  await sendInChunks(upload.url, file, onProgress);
   // Mux processes the file after the upload; wait up to 10 minutes.
   for (let i = 0; i < 200; i++) {
-    const asset = await getMuxAsset(upload.id);
+    // A dropped connection while waiting is not a failed upload; ask again.
+    const asset = await getMuxAsset(upload.id).catch(() => ({ state: "pending" as const }));
+    if ("assetId" in asset && asset.assetId) onAsset({ source: "mux", id: asset.assetId, kind: "video" });
     if (asset.state === "ready") return asset;
-    if (asset.state === "error") break;
+    if (asset.state === "error") throw new Error("Mux: processing");
     await new Promise((r) => setTimeout(r, 3000));
   }
-  throw new Error("upload");
+  throw new Error("Mux: still processing after 10 minutes");
 }
 
 function Choice({ name, label, options, ...props }: { name: string; label: string; options: readonly (readonly [string, string])[] } & React.ComponentProps<typeof Select>) {
@@ -55,6 +61,7 @@ export function ContentForm({ content, shows }: { content?: Content; shows: Show
   const t = useTranslations("content");
   const locale = useLocale();
   const router = useRouter();
+  const uploads = useUploadCleanup();
   const [type, setType] = useState<ContentType>(content?.type ?? "documentary");
   const [provider, setProvider] = useState<"cloudinary" | "mux">(content?.media_source ?? "cloudinary");
   const [cover, setCover] = useState(content?.cover_url ?? null);
@@ -62,7 +69,7 @@ export function ContentForm({ content, shows }: { content?: Content; shows: Show
   const [credits, setCredits] = useState(() => (content?.credits ?? []).map((c, key) => ({ key, ...c })));
   const [stamps, setStamps] = useState(() => (content?.timestamps ?? []).map((s, key) => ({ key, time: formatDuration(s.time_seconds), label: s.label })));
   const [nextKey, setNextKey] = useState(1000);
-  const [uploading, setUploading] = useState(false);
+  const [uploading, setUploading] = useState<{ target: "cover" | "media"; percent: number } | null>(null);
   const [local, setLocal] = useState<{ target: "cover" | "media"; url: string; kind: "video" | "audio" } | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [errors, setErrors] = useState<string[]>([]);
@@ -74,23 +81,30 @@ export function ContentForm({ content, shows }: { content?: Content; shows: Show
     setUploadError(null);
     const limit = target === "cover" ? 10 : provider === "cloudinary" ? 100 : Infinity;
     if (file.size > limit * MB) return setUploadError(t("tooLarge", { limit }));
-    setUploading(true);
+    setUploading({ target, percent: 0 });
+    const onProgress = (percent: number) => setUploading({ target, percent });
     const preview = URL.createObjectURL(file);
     setLocal({ target, url: preview, kind: file.type.startsWith("audio") ? "audio" : "video" });
     try {
-      if (target === "cover") return setCover((await toCloudinary(file, "image")).secure_url);
+      if (target === "cover") {
+        const image = await toCloudinary(file, "image", onProgress);
+        uploads.track({ source: "cloudinary", id: image.public_id, kind: "image" });
+        return setCover(image.secure_url);
+      }
       const media_kind = file.type.startsWith("audio") ? "audio" : "video";
       if (provider === "cloudinary") {
-        const r = await toCloudinary(file, "video");
+        const r = await toCloudinary(file, "video", onProgress);
+        uploads.track({ source: "cloudinary", id: r.public_id, kind: "video" });
         setMedia({ media_source: "cloudinary", media_kind, media_asset_id: r.public_id, media_url: r.secure_url, duration_seconds: r.duration ? Math.round(r.duration) : null });
       } else {
-        const r = await toMux(file);
+        const r = await toMux(file, onProgress, uploads.track);
         setMedia({ media_source: "mux", media_kind, media_asset_id: r.assetId, media_url: r.url, duration_seconds: r.duration });
       }
-    } catch {
-      setUploadError(t("uploadFailed"));
+    } catch (error) {
+      // The reason matters when reporting a failure: which step, and the host's status.
+      setUploadError(`${t("uploadFailed")} (${error instanceof Error ? error.message : "?"})`);
     } finally {
-      setUploading(false);
+      setUploading(null);
       setLocal(null);
       URL.revokeObjectURL(preview);
     }
@@ -120,7 +134,7 @@ export function ContentForm({ content, shows }: { content?: Content; shows: Show
       timestamps: stamps.map((s) => ({ time_seconds: parseDuration(s.time) ?? -1, label: s.label })),
     };
     startSaving(async () => {
-      const result = await saveContent(content?.id ?? null, input);
+      const result = await uploads.saving(() => saveContent(content?.id ?? null, input));
       setErrors(result.errors);
       if (result.ok) router.push("/admin/content");
       // Saved but a list failed: keep editing the same item instead of creating a second one.
@@ -165,14 +179,16 @@ export function ContentForm({ content, shows }: { content?: Content; shows: Show
             // eslint-disable-next-line @next/next/no-img-element -- admin preview of an arbitrary upload
             <img src={coverShown} alt={t("cover")} className="max-h-96 w-full max-w-md rounded-md bg-card object-contain" />
           )}
-          <Dropzone id="cover" accept="image/*" disabled={uploading} onFile={(file) => upload("cover", file)} />
+          <Dropzone id="cover" accept="image/*" disabled={!!uploading} onFile={(file) => upload("cover", file)} />
+          {uploading?.target === "cover" && <UploadProgress percent={uploading.percent} />}
         </Field>
 
         <div className="grid gap-4">
           <Choice name="provider" label={t("provider")} value={provider} onValueChange={(v) => setProvider(v as "cloudinary" | "mux")} options={[["cloudinary", "Cloudinary (≤100 MB)"], ["mux", "Mux"]]} />
           <Field>
             <FieldLabel htmlFor="media">{t("media")}</FieldLabel>
-            <Dropzone id="media" accept="video/*,audio/*" disabled={uploading} onFile={(file) => upload("media", file)} />
+            <Dropzone id="media" accept="video/*,audio/*" disabled={!!uploading} onFile={(file) => upload("media", file)} />
+            {uploading?.target === "media" && <UploadProgress percent={uploading.percent} />}
           </Field>
         </div>
         {mediaShown && <MediaPreview {...mediaShown} title={t("media")} />}
@@ -182,7 +198,6 @@ export function ContentForm({ content, shows }: { content?: Content; shows: Show
             {media.duration_seconds != null && <> · {t("duration")}: <bdi dir="ltr">{formatDuration(Number(media.duration_seconds))}</bdi></>}
           </p>
         )}
-        {uploading && <p role="status">{t("uploading")}</p>}
         {uploadError && <FieldError>{uploadError}</FieldError>}
 
         {type === "documentary" && number("production_year")}
@@ -232,7 +247,7 @@ export function ContentForm({ content, shows }: { content?: Content; shows: Show
 
         {errors.length > 0 && <FieldError>{t("checkFields", { fields: errors.map((f) => t(`fields.${f}`)).join(" · ") })}</FieldError>}
         <div className="flex gap-2">
-          <Button type="submit" size="lg" disabled={saving || uploading}>{t(saving ? "saving" : "save")}</Button>
+          <Button type="submit" size="lg" disabled={saving || !!uploading}>{t(saving ? "saving" : "save")}</Button>
           <Button asChild size="lg" variant="outline"><Link href="/admin/content">{t("cancel")}</Link></Button>
         </div>
       </FieldGroup>

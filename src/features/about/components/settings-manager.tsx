@@ -9,13 +9,16 @@ import {
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Dropzone } from "@/components/dropzone";
+import { UploadProgress } from "@/components/upload-progress";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
+import type { Asset } from "@/lib/asset-ids";
 import { MediaPreview, toCloudinary } from "@/lib/media";
+import { useUploadCleanup } from "@/lib/use-upload-cleanup";
 import { deleteMember, saveMember, saveSettings } from "../actions";
 import type { Member, Settings } from "../types";
 
@@ -25,21 +28,23 @@ const LANGS = ["ar", "en"] as const;
 const dirOf = (l: "ar" | "en") => (l === "ar" ? "rtl" : "ltr");
 
 /** File input that uploads to Cloudinary and reports the URL. */
-function Upload({ id, label, resource, value, onChange }: { id: string; label: string; resource: "image" | "video"; value: string | null; onChange: (url: string) => void }) {
+function Upload({ id, label, resource, value, onChange, onUpload }: { id: string; label: string; resource: "image" | "video"; value: string | null; onChange: (url: string) => void; onUpload: (asset: Asset) => void }) {
   const t = useTranslations("settings");
-  const [busy, setBusy] = useState(false);
+  const [percent, setPercent] = useState<number | null>(null);
   const [error, setError] = useState(false);
 
   async function pick(file: File) {
     setError(false);
     if (file.size > (resource === "image" ? 10 : 100) * 1024 * 1024) return setError(true);
-    setBusy(true);
+    setPercent(0);
     try {
-      onChange((await toCloudinary(file, resource)).secure_url);
+      const uploaded = await toCloudinary(file, resource, setPercent);
+      onUpload({ source: "cloudinary", id: uploaded.public_id, kind: resource });
+      onChange(uploaded.secure_url);
     } catch {
       setError(true);
     } finally {
-      setBusy(false);
+      setPercent(null);
     }
   }
 
@@ -51,8 +56,8 @@ function Upload({ id, label, resource, value, onChange }: { id: string; label: s
         // eslint-disable-next-line @next/next/no-img-element -- admin preview of an arbitrary upload
         <img src={value} alt={label} className="size-32 rounded-md object-cover" />
       )}
-      <Dropzone id={id} accept={`${resource}/*`} disabled={busy} onFile={pick} />
-      {busy && <p role="status">{t("uploading")}</p>}
+      <Dropzone id={id} accept={`${resource}/*`} disabled={percent !== null} onFile={pick} />
+      {percent !== null && <UploadProgress percent={percent} />}
       {error && <FieldError>{t("uploadFailed")}</FieldError>}
     </Field>
   );
@@ -64,6 +69,7 @@ export function SettingsManager({ settings, team }: { settings: Settings; team: 
   const [promo, setPromo] = useState(settings.promo?.url ?? null);
   const [poster, setPoster] = useState(settings.promo?.poster ?? null);
   const [open, setOpen] = useState<Member | "new" | null>(null);
+  const uploads = useUploadCleanup();
   const [saving, start] = useTransition();
 
   function submit(event: React.FormEvent<HTMLFormElement>) {
@@ -76,7 +82,7 @@ export function SettingsManager({ settings, team }: { settings: Settings; team: 
       promo: { url: promo, poster },
     };
     start(async () => {
-      if ((await saveSettings(input)).ok) toast.success(t("saved"));
+      if ((await uploads.saving(() => saveSettings(input))).ok) toast.success(t("saved"));
       else toast.error(t("failed"));
     });
   }
@@ -97,8 +103,8 @@ export function SettingsManager({ settings, team }: { settings: Settings; team: 
               ))}
             </div>
           ))}
-          <Upload id="promo" label={t("promo")} resource="video" value={promo} onChange={setPromo} />
-          <Upload id="poster" label={t("poster")} resource="image" value={poster} onChange={setPoster} />
+          <Upload id="promo" label={t("promo")} resource="video" value={promo} onChange={setPromo} onUpload={uploads.track} />
+          <Upload id="poster" label={t("poster")} resource="image" value={poster} onChange={setPoster} onUpload={uploads.track} />
           <div className="grid gap-4 sm:grid-cols-2">
             {SOCIAL.map((key) => (
               <Field key={key}>
@@ -180,6 +186,7 @@ export function SettingsManager({ settings, team }: { settings: Settings; team: 
 function MemberForm({ member, onDone }: { member: Member | null; onDone: () => void }) {
   const t = useTranslations("settings");
   const [photo, setPhoto] = useState(member?.photo_url ?? null);
+  const uploads = useUploadCleanup();
   const [failed, setFailed] = useState(false);
   const [saving, start] = useTransition();
 
@@ -187,7 +194,7 @@ function MemberForm({ member, onDone }: { member: Member | null; onDone: () => v
     event.preventDefault();
     const input = { ...Object.fromEntries(new FormData(event.currentTarget)), photo_url: photo };
     start(async () => {
-      if ((await saveMember(member?.id ?? null, input)).ok) onDone();
+      if ((await uploads.saving(() => saveMember(member?.id ?? null, input))).ok) onDone();
       else setFailed(true);
     });
   }
@@ -205,7 +212,7 @@ function MemberForm({ member, onDone }: { member: Member | null; onDone: () => v
             ))}
           </FieldGroup>
         ))}
-        <Upload id="photo" label={t("photo")} resource="image" value={photo} onChange={setPhoto} />
+        <Upload id="photo" label={t("photo")} resource="image" value={photo} onChange={setPhoto} onUpload={uploads.track} />
         <Field>
           <FieldLabel htmlFor="sort_order">{t("order")}</FieldLabel>
           <Input id="sort_order" name="sort_order" type="number" min={0} max={999} defaultValue={member?.sort_order ?? 0} className="h-11" />

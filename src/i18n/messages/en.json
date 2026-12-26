@@ -285,7 +285,9 @@
     "image": "Drop to upload your photo or",
     "video": "Drop to upload your video or",
     "media": "Drop to upload your video or audio or",
-    "choose": "Choose file"
+    "choose": "Choose file",
+    "uploading": "Uploading",
+    "processing": "Processing…"
   },
   "catalog": {
     "year": "Production year",

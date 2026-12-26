@@ -1,8 +1,9 @@
 "use server";
 
-import { v2 as cloudinary } from "cloudinary";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { contentAssets, type Asset } from "@/lib/asset-ids";
+import { removeUnused } from "@/lib/assets";
 import { requireAdmin } from "@/lib/supabase";
 import { contentSchema, forType, showSchema, STATUSES } from "./schema";
 
@@ -17,10 +18,12 @@ export async function saveContent(id: string | null, input: unknown) {
   const { credits, timestamps, ...row } = forType(parsed.data);
 
   let published_at: string | null = null;
+  let replaced: Asset[] = [];
   if (id) {
-    const { data, error } = await supabase.from("contents").select("published_at").eq("id", uuid.parse(id)).single();
+    const { data, error } = await supabase.from("contents").select("published_at, cover_url, media_source, media_asset_id").eq("id", uuid.parse(id)).single();
     if (error) return { ok: false, id, errors: ["save"] };
     published_at = data.published_at;
+    replaced = contentAssets(data);
   }
   if (row.status === "published") published_at ??= new Date().toISOString();
 
@@ -29,6 +32,8 @@ export async function saveContent(id: string | null, input: unknown) {
     .select("id")
     .single();
   if (error) return { ok: false, id, errors: ["save"] };
+  // A changed cover or file leaves the old one behind; whatever is still referenced is kept.
+  await removeUnused(supabase, replaced).catch(() => false);
 
   // New children first, then remove the old ones, so a failure never loses data.
   for (const [name, list] of [["credits", credits], ["timestamps", timestamps]] as const) {
@@ -66,32 +71,11 @@ export async function setFeatured(id: string, featured: boolean) {
   return { ok: !error };
 }
 
-async function destroyAsset(source: string, assetId: string, kind: string) {
-  if (source === "mux") {
-    const auth = Buffer.from(`${process.env.MUX_TOKEN_ID}:${process.env.MUX_TOKEN_SECRET}`).toString("base64");
-    const res = await fetch(`https://api.mux.com/video/v1/assets/${encodeURIComponent(assetId)}`, { method: "DELETE", headers: { Authorization: `Basic ${auth}` } });
-    return res.ok || res.status === 404;
-  }
-  cloudinary.config({
-    cloud_name: process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME,
-    api_key: process.env.NEXT_PUBLIC_CLOUDINARY_API_KEY,
-    api_secret: process.env.CLOUDINARY_API_SECRET,
-  });
-  const res = await cloudinary.uploader.destroy(assetId, {
-    resource_type: kind === "image" ? "image" : "video",
-    invalidate: true,
-  });
-  return res.result === "ok" || res.result === "not found";
-}
-
 export async function deleteContent(id: string) {
   const supabase = await requireAdmin();
-  const { data, error } = await supabase.from("contents").delete().eq("id", uuid.parse(id)).select("media_source, media_asset_id, media_kind").single();
+  const { data, error } = await supabase.from("contents").delete().eq("id", uuid.parse(id)).select("cover_url, media_source, media_asset_id").single();
   if (error) return { ok: false, mediaLeft: false };
-  let removed = true;
-  if (data.media_source && data.media_asset_id) {
-    removed = await destroyAsset(data.media_source, data.media_asset_id, data.media_kind).catch(() => false);
-  }
+  const removed = await removeUnused(supabase, contentAssets(data)).catch(() => false);
   refresh();
   return { ok: true, mediaLeft: !removed };
 }
