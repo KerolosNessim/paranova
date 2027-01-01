@@ -1,6 +1,10 @@
 import { z } from "zod";
 
-export const TYPES = ["documentary", "podcast", "sketch"] as const;
+export const TYPES = ["documentary", "podcast", "sketch", "history"] as const;
+export const SHOW_KINDS = ["podcast", "sketch_series", "history_series"] as const;
+export type ShowKind = (typeof SHOW_KINDS)[number];
+/** Which series each type can belong to. Documentaries have none. */
+export const KIND_OF = { podcast: "podcast", sketch: "sketch_series", history: "history_series" } as const;
 export const ROLES = ["director", "camera", "editing", "writing"] as const;
 export const STATUSES = ["draft", "published"] as const;
 export type ContentType = (typeof TYPES)[number];
@@ -42,13 +46,13 @@ export function forType(c: ContentInput): ContentInput {
     orientation: c.type === "sketch" ? c.orientation : "landscape",
     show_id: c.type === "documentary" ? null : c.show_id,
     season_number: podcast ? c.season_number : null,
-    episode_number: podcast ? c.episode_number : null,
+    episode_number: podcast || c.type === "history" ? c.episode_number : null,
     timestamps: podcast ? c.timestamps : [],
   };
 }
 
 export const showSchema = z.object({
-  kind: z.enum(["podcast", "sketch_series"]),
+  kind: z.enum(SHOW_KINDS),
   name_ar: z.string().trim().min(1).max(100),
   name_en: z.string().trim().min(1).max(100),
   description_ar: z.string().trim().max(1000),

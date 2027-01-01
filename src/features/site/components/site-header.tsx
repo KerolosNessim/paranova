@@ -3,7 +3,7 @@
 import { useRef } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
-import { DramaIcon, FilmIcon, HouseIcon, MenuIcon, MicIcon, MoonIcon, SunIcon, UsersIcon, XIcon } from "lucide-react";
+import { DramaIcon, FilmIcon, HouseIcon, LandmarkIcon, MenuIcon, MicIcon, MoonIcon, SunIcon, UsersIcon, XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Link, usePathname } from "@/i18n/navigation";
@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 import { glass, links } from "../links";
 import { AnimatedLogo } from "./animated-logo";
 
-const icons = { home: HouseIcon, documentaries: FilmIcon, podcasts: MicIcon, sketches: DramaIcon, about: UsersIcon };
+const icons = { home: HouseIcon, documentaries: FilmIcon, podcasts: MicIcon, sketches: DramaIcon, history: LandmarkIcon, about: UsersIcon };
 
 export function SiteHeader({ search }: { search: React.ReactNode }) {
   const t = useTranslations("nav");

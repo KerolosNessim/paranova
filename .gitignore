@@ -42,3 +42,4 @@ yarn-error.log*
 next-env.d.ts
 
 scripts/.seed.json
+scripts/.seed-history.json

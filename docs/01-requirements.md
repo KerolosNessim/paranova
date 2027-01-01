@@ -30,6 +30,7 @@ Bilingual (Arabic/English) showcase for Media Academy students' documentaries, p
 | FR-S-01 | H | Cards in 16:9 or 9:16 by orientation |
 | FR-S-02 | M | Classify and filter by series or topic |
 | FR-S-03 | M | Player adapts to orientation |
+| FR-H-01 | H | "History stories" section (قصص تاريخ): landscape video, optionally in series with numbered episodes; listed, searchable and managed like the other types (added 2027-01-01) |
 | FR-A-01 | H | Promo video, story, vision, team with photo and role |
 | FR-A-02 | M | Social and contact links |
 | FR-SR-01 | H | Search titles, descriptions, crew names |
@@ -125,7 +126,7 @@ Visitor accounts, comments, likes, ratings; multiple admin roles; payments, subs
 | A-01 | Duration is shown for every type and read from the media provider | FR-H-05, FR-AD-05 |
 | A-02 | Numbers use 123 digits in Arabic too | FR-G-02 |
 | A-03 | Admin session expires after 60 minutes of inactivity | FR-AD-12 |
-| A-04 | Removed: there is no password reset in the app (decided 2026-12-26). The password is changed from Supabase. | FR-AD-01 |
+| A-04 | Removed: there is no password reset in the app (decided 2026-12-26). The Admin changes the password on `/admin/change-password` with the email and current password (added 2027-01-01). | FR-AD-01 |
 | A-05 | The Admin account is created manually in Supabase | FR-AD-01 |
 | A-06 | "Latest Releases" shows 10 items | FR-H-03 |
 | A-07 | Audio episodes show the cover image in the player | FR-P-02 |

@@ -67,8 +67,8 @@ All tables have `id uuid` and `created_at`.
 
 | Table | Columns |
 |---|---|
-| `contents` | `type` (documentary, podcast, sketch), `title`, `description`, `language` (ar, en), `status` (draft, published), `published_at`, `cover_url`, `media_source` (cloudinary, mux), `media_kind` (video, audio), `media_asset_id`, `media_url`, `duration_seconds`, `production_year`, `orientation` (landscape, portrait), `show_id` → shows, `season_number`, `episode_number`, `is_featured`, `view_count`, `search_text` |
-| `shows` | `kind` (podcast, sketch_series), `name_ar`, `name_en`, `description_ar`, `description_en` |
+| `contents` | `type` (documentary, podcast, sketch, history), `title`, `description`, `language` (ar, en), `status` (draft, published), `published_at`, `cover_url`, `media_source` (cloudinary, mux), `media_kind` (video, audio), `media_asset_id`, `media_url`, `duration_seconds`, `production_year`, `orientation` (landscape, portrait), `show_id` → shows, `season_number`, `episode_number`, `is_featured`, `view_count`, `search_text` |
+| `shows` | `kind` (podcast, sketch_series, history_series), `name_ar`, `name_en`, `description_ar`, `description_en` |
 | `credits` | `content_id` → contents (cascade), `person_name`, `role` |
 | `timestamps` | `content_id` → contents (cascade), `time_seconds`, `label` |
 | `team_members` | `name_ar`, `name_en`, `role_ar`, `role_en`, `bio_ar`, `bio_en`, `photo_url`, `sort_order` |

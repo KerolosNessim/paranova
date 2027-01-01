@@ -2,7 +2,7 @@
 
 import { Fragment, useRef } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { ArrowUpLeftIcon, ArrowUpRightIcon, CheckIcon, ClapperboardIcon, FilmIcon, MicIcon } from "lucide-react";
+import { ArrowUpLeftIcon, ArrowUpRightIcon, CheckIcon, ClapperboardIcon, FilmIcon, LandmarkIcon, MicIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Link } from "@/i18n/navigation";
@@ -11,7 +11,7 @@ import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { cn } from "@/lib/utils";
 import type { Item } from "../queries";
 
-const ICONS = { documentary: FilmIcon, podcast: MicIcon, sketch: ClapperboardIcon };
+const ICONS = { documentary: FilmIcon, podcast: MicIcon, sketch: ClapperboardIcon, history: LandmarkIcon };
 const DOTS = ["bg-primary", "bg-foreground", "bg-muted-foreground"];
 
 /** The newest five as a bento: one lead, one beside it, three underneath. */

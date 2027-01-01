@@ -4,7 +4,7 @@ import { z } from "zod";
 import { createSupabase } from "@/lib/supabase";
 import { matches } from "./match";
 
-export type Result = { id: string; title: string; type: "documentary" | "podcast" | "sketch"; language: "ar" | "en"; cover_url: string | null; duration_seconds: number | null };
+export type Result = { id: string; title: string; type: "documentary" | "podcast" | "sketch" | "history"; language: "ar" | "en"; cover_url: string | null; duration_seconds: number | null };
 
 type Row = Result & { description: string | null; credits: { person_name: string }[] };
 

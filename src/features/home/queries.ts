@@ -1,6 +1,6 @@
 import { createSupabase, getSettings } from "@/lib/supabase";
 
-export type Item = { id: string; title: string; description: string; type: "documentary" | "podcast" | "sketch"; language: "ar" | "en"; cover_url: string | null; duration_seconds: number | null; is_featured: boolean; production_year: number | null; season_number: number | null; episode_number: number | null; orientation: "landscape" | "portrait"; credits: { person_name: string; role: "director" | "camera" | "editing" | "writing" }[]; shows: { name_ar: string; name_en: string } | null };
+export type Item = { id: string; title: string; description: string; type: "documentary" | "podcast" | "sketch" | "history"; language: "ar" | "en"; cover_url: string | null; duration_seconds: number | null; is_featured: boolean; production_year: number | null; season_number: number | null; episode_number: number | null; orientation: "landscape" | "portrait"; credits: { person_name: string; role: "director" | "camera" | "editing" | "writing" }[]; shows: { name_ar: string; name_en: string } | null };
 
 /** Published items only: a signed-in admin must not see drafts on the public site. */
 export async function getHome() {
@@ -24,6 +24,7 @@ export async function getHome() {
       { key: "documentaries" as const, items: of("documentary") },
       { key: "podcasts" as const, items: of("podcast") },
       { key: "sketches" as const, items: of("sketch") },
+      { key: "history" as const, items: of("history") },
     ].filter((rail) => rail.items.length > 0),
   };
 }

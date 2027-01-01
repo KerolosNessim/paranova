@@ -6,15 +6,13 @@ Direction "A · Projector": a dark screening room, black and red. Design values 
 
 | File | Use |
 |---|---|
-| `logo/primary.svg` | Stacked Latin + Arabic: hero, About, print |
-| `logo/horizontal.svg` | Navbar and footer |
-| `logo/icon.svg` | Favicon, app icon, avatar |
-| `logo/monochrome.svg` | One-color use; inline it to set `currentColor` |
+| `logo/horizontal.svg` | Full logo: navbar, footer, dashboard. One color (`currentColor`) |
+| `logo/icon.svg` | Favicon, app icon, avatar: white mark on logo red |
 
-- The same mark is used in both interface languages (SRS 7.2).
+- The same mark is used in both interface languages (SRS 7.2). In code use `src/components/logo.tsx`.
 - Clear space: half the height of the letter O on every side.
-- Minimum width: horizontal 160 px, primary 120 px. Below that use the icon.
-- Logo red is `--brand-logo` `#E5202E`, on near-black or light.
+- Minimum width: horizontal 140 px. Below that use the mark alone.
+- The logo takes the text color: white on dark, near-black on light. `--brand-logo` `#E5202E` is the icon tile.
 
 ## Colors
 

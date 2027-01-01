@@ -11,9 +11,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
 import { saveShow } from "../actions";
+import { SHOW_KINDS, type ShowKind } from "../schema";
 import { DeleteShow } from "./row-actions";
 
-export type ShowRow = { id: string; kind: "podcast" | "sketch_series"; name_ar: string; name_en: string; description_ar: string | null; description_en: string | null };
+export type ShowRow = { id: string; kind: ShowKind; name_ar: string; name_en: string; description_ar: string | null; description_en: string | null };
 
 /** Podcast shows and sketch series, named in both languages (FR-AD-08, D-02). */
 export function ShowsManager({ shows }: { shows: ShowRow[] }) {
@@ -95,8 +96,7 @@ function ShowForm({ show, onDone }: { show: ShowRow | null; onDone: () => void }
           <Select name="kind" defaultValue={show?.kind ?? "podcast"}>
             <SelectTrigger id="kind" className="w-full data-[size=default]:h-11"><SelectValue /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="podcast">{t("kinds.podcast")}</SelectItem>
-              <SelectItem value="sketch_series">{t("kinds.sketch_series")}</SelectItem>
+              {SHOW_KINDS.map((kind) => <SelectItem key={kind} value={kind}>{t(`kinds.${kind}`)}</SelectItem>)}
             </SelectContent>
           </Select>
         </Field>

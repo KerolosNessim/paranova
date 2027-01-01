@@ -1,11 +1,10 @@
-import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 import { ArrowUpRightIcon } from "lucide-react";
+import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { createSupabase, getSettings } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
-import logo from "../../../../brand/logo/horizontal.svg";
 import { glass, links } from "../links";
 import { FooterWordmark } from "./footer-wordmark";
 
@@ -29,7 +28,7 @@ export async function SiteFooter() {
       <div className={cn("mx-3 rounded-3xl border p-6 shadow-lg shadow-black/20 sm:p-10 lg:mx-[3vw]", glass)}>
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1.4fr_1fr]">
           <div className="grid content-start justify-items-start gap-4">
-            <Image src={logo} alt="PARANOVA" className="h-7 w-auto" />
+            <Logo label="PARANOVA" className="h-7 w-auto" />
             <p className="max-w-xs text-muted-foreground">{t("line")}</p>
           </div>
 

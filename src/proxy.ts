@@ -24,12 +24,12 @@ export default async function proxy(request: NextRequest) {
     },
   });
   const { data } = await supabase.auth.getUser();
-  // The only admin page reachable signed out.
-  const signInPage = /\/admin\/sign-in$/.test(request.nextUrl.pathname);
+  // The only admin pages reachable signed out.
+  const publicPage = /\/admin\/(sign-in|change-password)$/.test(request.nextUrl.pathname);
   const allowed = isAdmin(data.user) && !isIdleExpired(request.cookies.get(SEEN_COOKIE)?.value);
-  if (data.user && !allowed && !signInPage) await supabase.auth.signOut();
+  if (data.user && !allowed && !publicPage) await supabase.auth.signOut();
 
-  const response = !allowed && !signInPage ? NextResponse.redirect(new URL(`/${locale}/admin/sign-in`, request.url)) : intl(request);
+  const response = !allowed && !publicPage ? NextResponse.redirect(new URL(`/${locale}/admin/sign-in`, request.url)) : intl(request);
   refreshed.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
   if (allowed) response.cookies.set(SEEN_COOKIE, String(Date.now()), seenCookie);
   return response;

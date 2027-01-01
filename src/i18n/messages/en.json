@@ -15,7 +15,8 @@
     "types": {
       "documentary": "Documentary",
       "podcast": "Podcast",
-      "sketch": "Sketch"
+      "sketch": "Sketch",
+      "history": "History story"
     },
     "promoTitle": "Student stories on the big screen",
     "intro": "A team of Media Academy students. Documentaries, podcasts and sketches, made by us.",
@@ -26,7 +27,9 @@
     "showMore": "Show more",
     "podLead": "Conversations and stories to listen to. Pick an episode and press play.",
     "seasonEpisode": "Season {season} · Episode {episode}",
-    "sketchLead": "Short sketches: laughs and stories from our days."
+    "sketchLead": "Short sketches: laughs and stories from our days.",
+    "historyLead": "Stories from history, each series told one episode at a time.",
+    "episode": "Episode {episode}"
   },
   "nav": {
     "main": "Main",
@@ -39,7 +42,8 @@
     "otherLanguage": "العربية",
     "toggleTheme": "Switch light/dark",
     "menu": "Menu",
-    "close": "Close"
+    "close": "Close",
+    "history": "History Stories"
   },
   "footer": {
     "line": "Work by Media Academy students.",
@@ -57,6 +61,22 @@
     "signingIn": "Signing in…",
     "invalid": "Wrong email or password."
   },
+  "password": {
+    "intro": "Enter the current password, then the new one.",
+    "show": "Show password",
+    "heading": "Change password",
+    "email": "Email",
+    "current": "Current password",
+    "password": "New password",
+    "confirm": "Confirm new password",
+    "save": "Change password",
+    "saving": "Saving…",
+    "back": "Back to sign-in",
+    "mismatch": "The two new passwords do not match.",
+    "short": "Use 8 to 72 characters.",
+    "wrong": "Wrong email or current password.",
+    "failed": "Could not change it. Try a stronger password that differs from the current one."
+  },
   "admin": {
     "title": "Dashboard",
     "signOut": "Sign out",
@@ -72,7 +92,8 @@
     "types": {
       "documentary": "Documentary",
       "podcast": "Podcast",
-      "sketch": "Sketch"
+      "sketch": "Sketch",
+      "history": "History story"
     },
     "statuses": {
       "published": "Published",
@@ -154,7 +175,8 @@
     "types": {
       "documentary": "Documentary",
       "podcast": "Podcast",
-      "sketch": "Sketch"
+      "sketch": "Sketch",
+      "history": "History story"
     },
     "statuses": {
       "published": "Published",
@@ -168,7 +190,8 @@
     },
     "kinds": {
       "podcast": "Podcast show",
-      "sketch_series": "Sketch series"
+      "sketch_series": "Sketch series",
+      "history_series": "History series"
     },
     "sorts": {
       "newest": "Newest",
@@ -271,7 +294,8 @@
     "play": "Play",
     "moreFilms": "More documentaries",
     "previous": "Previous episodes",
-    "moreSketches": "More sketches"
+    "moreSketches": "More sketches",
+    "moreStories": "More stories"
   },
   "dropzone": {
     "image": "Drop to upload your photo or",
@@ -294,7 +318,10 @@
     "noEpisodes": "No episodes here yet.",
     "noSketches": "No sketches here yet.",
     "episodeCount": "{count, plural, one {# episode} other {# episodes}}",
-    "sketchCount": "{count, plural, one {# sketch} other {# sketches}}"
+    "sketchCount": "{count, plural, one {# sketch} other {# sketches}}",
+    "storyCount": "{count, plural, one {# story} other {# stories}}",
+    "singleStories": "Single stories",
+    "noStories": "No stories published yet. The first one is on its way."
   },
   "search": {
     "placeholder": "Search titles or crew names",
@@ -307,7 +334,8 @@
     "loading": "Searching…",
     "empty": "No results. Try a shorter word or another type.",
     "failed": "Search did not work. Try again.",
-    "count": "{count, plural, one {# result} other {# results}}"
+    "count": "{count, plural, one {# result} other {# results}}",
+    "history": "History Stories"
   },
   "states": {
     "loading": "Loading…",

@@ -1,5 +1,6 @@
 import { useTranslations } from "next-intl";
 import { stripes } from "@/components/clapper-card";
+import { arch } from "@/components/story-card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 
@@ -79,6 +80,16 @@ function Clapper() {
   );
 }
 
+function Gate() {
+  return (
+    <div className="grid justify-items-center gap-4">
+      <Bone className={cn(arch, "aspect-4/5 w-full")} />
+      <Bone className="size-9 rotate-45" />
+      <Bone className="h-6 w-3/4" />
+    </div>
+  );
+}
+
 const Grid = ({ min, card: Card, count = 8 }: { min: string; card: () => React.ReactNode; count?: number }) => (
   <div className="grid gap-x-6 gap-y-10" style={{ gridTemplateColumns: `repeat(auto-fill,minmax(min(${min},100%),1fr))` }}>
     {times(count).map((i) => <Card key={i} />)}
@@ -129,6 +140,15 @@ export function SketchesSkeleton() {
     <Loading className={page}>
       <Header art={<Bone className="h-40 w-56 rounded-2xl" />} />
       <Grid min="240px" card={Clapper} />
+    </Loading>
+  );
+}
+
+export function HistorySkeleton() {
+  return (
+    <Loading className={page}>
+      <Header art={<Bone className="h-48 w-40 rounded-t-full" />} />
+      <Grid min="240px" card={Gate} />
     </Loading>
   );
 }

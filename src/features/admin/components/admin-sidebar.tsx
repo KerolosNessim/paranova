@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
 import { ExternalLinkIcon, FilmIcon, LanguagesIcon, LayoutDashboardIcon, ListVideoIcon, LogOutIcon, MoonIcon, SettingsIcon, SunIcon } from "lucide-react";
@@ -8,8 +7,8 @@ import {
   Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarHeader,
   SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar,
 } from "@/components/ui/sidebar";
+import { Logo } from "@/components/logo";
 import { Link, usePathname } from "@/i18n/navigation";
-import logo from "../../../../brand/logo/horizontal.svg";
 
 const links = [
   ["/admin", "overview", LayoutDashboardIcon],
@@ -30,7 +29,7 @@ export function AdminSidebar({ signOut }: { signOut: (form: FormData) => Promise
   return (
     <Sidebar side={locale === "ar" ? "right" : "left"} dir={locale === "ar" ? "rtl" : "ltr"}>
       <SidebarHeader className="p-4">
-        <Image src={logo} alt="PARANOVA" priority className="h-5 w-auto self-start" />
+        <Logo label="PARANOVA" className="h-7 w-auto self-start" />
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>

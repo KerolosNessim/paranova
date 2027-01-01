@@ -13,14 +13,14 @@ import { Textarea } from "@/components/ui/textarea";
 import { Link, useRouter } from "@/i18n/navigation";
 import { formatDuration, parseDuration } from "@/lib/format";
 import { saveContent } from "../actions";
-import { ROLES, STATUSES, TYPES, type ContentInput, type ContentType } from "../schema";
+import { KIND_OF, ROLES, STATUSES, TYPES, type ContentInput, type ContentType, type ShowKind } from "../schema";
 import { MediaPreview, toCloudinary } from "@/lib/media";
 import { sendInChunks } from "@/lib/send";
 import { createMuxUpload, getMuxAsset } from "@/lib/uploads";
 import type { Asset } from "@/lib/asset-ids";
 import { useUploadCleanup } from "@/lib/use-upload-cleanup";
 
-export type Show = { id: string; kind: "podcast" | "sketch_series"; name_ar: string; name_en: string };
+export type Show = { id: string; kind: ShowKind; name_ar: string; name_en: string };
 type Media = Pick<ContentInput, "media_source" | "media_kind" | "media_asset_id" | "media_url" | "duration_seconds">;
 export type Content = ContentInput & { id: string };
 
@@ -144,7 +144,7 @@ export function ContentForm({ content, shows }: { content?: Content; shows: Show
 
   const showOptions = [
     ["none", t("noShow")] as const,
-    ...shows.filter((s) => s.kind === (type === "podcast" ? "podcast" : "sketch_series")).map((s) => [s.id, locale === "ar" ? s.name_ar : s.name_en] as const),
+    ...shows.filter((s) => type !== "documentary" && s.kind === KIND_OF[type]).map((s) => [s.id, locale === "ar" ? s.name_ar : s.name_en] as const),
   ];
   const number = (name: "production_year" | "season_number" | "episode_number") => (
     <Field>
@@ -204,6 +204,7 @@ export function ContentForm({ content, shows }: { content?: Content; shows: Show
         {type !== "documentary" && (
           <Choice key={type} name="show_id" label={t(type === "podcast" ? "show" : "series")} defaultValue={content?.show_id ?? "none"} options={showOptions} />
         )}
+        {type === "history" && number("episode_number")}
         {type === "podcast" && <div className="grid grid-cols-2 gap-4">{number("season_number")}{number("episode_number")}</div>}
         {type === "sketch" && (
           <Choice name="orientation" label={t("orientation")} defaultValue={content?.orientation ?? "landscape"} options={[["landscape", "16:9"], ["portrait", "9:16"]]} />

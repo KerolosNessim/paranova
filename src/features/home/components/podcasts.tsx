@@ -20,7 +20,8 @@ export function Podcasts({ items }: { items: Item[] }) {
   useGSAP(
     () => {
       gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => {
-        const head = scope.current!.querySelector("header")!;
+        if (!scope.current) return; // an empty section renders nothing
+        const head = scope.current.querySelector("header")!;
         gsap
           .timeline({ scrollTrigger: { trigger: head, start: "top 85%", once: true }, defaults: { ease: "expo.out" } })
           .from("[data-word]", { yPercent: 115, rotation: rtl ? -7 : 7, duration: 0.95, stagger: 0.06 })

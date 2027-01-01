@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { createSupabase } from "@/lib/supabase";
 
-type Row = { id: string; title: string; type: "documentary" | "podcast" | "sketch"; status: "draft" | "published"; view_count: number; language: "ar" | "en" };
+type Row = { id: string; title: string; type: "documentary" | "podcast" | "sketch" | "history"; status: "draft" | "published"; view_count: number; language: "ar" | "en" };
 
 /** The free Mux plan holds 10 videos. */
 async function muxAssetCount() {

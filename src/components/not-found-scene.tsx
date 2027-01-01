@@ -9,7 +9,7 @@ const perforations = "h-4 w-full bg-[linear-gradient(90deg,transparent_10px,var(
 export function NotFoundScene({ admin = false }: { admin?: boolean }) {
   const t = useTranslations("states");
   const nav = useTranslations("nav");
-  const links = admin ? ([["/admin/content", t("backToContent")]] as const) : ([["/", nav("home")], ["/documentaries", nav("documentaries")], ["/podcasts", nav("podcasts")], ["/sketches", nav("sketches")]] as const);
+  const links = admin ? ([["/admin/content", t("backToContent")]] as const) : ([["/", nav("home")], ["/documentaries", nav("documentaries")], ["/podcasts", nav("podcasts")], ["/sketches", nav("sketches")], ["/history", nav("history")]] as const);
 
   return (
     <div className="grid justify-items-center gap-6 text-center">

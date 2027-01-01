@@ -11,7 +11,7 @@ import { useRouter } from "@/i18n/navigation";
 import { formatDuration } from "@/lib/format";
 import { searchContents, type Result } from "../actions";
 
-const TYPES = ["all", "documentary", "podcast", "sketch"] as const;
+const TYPES = ["all", "documentary", "podcast", "sketch", "history"] as const;
 
 export function SearchDialog() {
   const t = useTranslations("search");

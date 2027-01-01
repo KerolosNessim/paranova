@@ -5,17 +5,18 @@ import { ClapperCard } from "@/components/clapper-card";
 import { EpisodeCard } from "@/components/episode-card";
 import { FilmCard } from "@/components/film-card";
 import { Reveal } from "@/components/reveal";
+import { StoryCard } from "@/components/story-card";
 import { Badge } from "@/components/ui/badge";
 import { Link } from "@/i18n/navigation";
 import { formatDuration } from "@/lib/format";
 import { createSupabase } from "@/lib/supabase";
-import { previousEpisodes } from "../previous";
+import { nextStories, previousEpisodes } from "../previous";
 import { ViewCounter } from "./view-counter";
 import { WatchStage } from "./watch-stage";
 
 type Row = {
   id: string;
-  type: "documentary" | "podcast" | "sketch";
+  type: "documentary" | "podcast" | "sketch" | "history";
   title: string;
   description: string | null;
   language: "ar" | "en";
@@ -34,7 +35,7 @@ type Row = {
   shows: { name_ar: string; name_en: string } | null;
 };
 
-const listing = { documentary: ["/documentaries", "documentaries", "moreFilms"], podcast: ["/podcasts", "podcasts", "previous"], sketch: ["/sketches", "sketches", "moreSketches"] } as const;
+const listing = { documentary: ["/documentaries", "documentaries", "moreFilms"], podcast: ["/podcasts", "podcasts", "previous"], sketch: ["/sketches", "sketches", "moreSketches"], history: ["/history", "history", "moreStories"] } as const;
 
 /** One published item, staged by its type, with more of the same below (FR-D-02, FR-P-02..04, FR-S-03). */
 export async function Watch({ id }: { id: string }) {
@@ -59,7 +60,7 @@ export async function Watch({ id }: { id: string }) {
     .order("published_at", { ascending: false })
     .overrideTypes<Row[], { merge: false }>();
   // Podcasts link back through their own show only (FR-P-04).
-  const related = (c.type === "podcast" ? previousEpisodes(c, (others ?? []).filter((o) => c.show_id && o.show_id === c.show_id)) : (others ?? [])).slice(0, 4);
+  const related = (c.type === "podcast" ? previousEpisodes(c, (others ?? []).filter((o) => c.show_id && o.show_id === c.show_id)) : c.type === "history" ? nextStories(c, others ?? []) : (others ?? [])).slice(0, 4);
 
   const [href, key, moreKey] = listing[c.type];
   const show = c.shows?.[`name_${lang}`];
@@ -71,6 +72,7 @@ export async function Watch({ id }: { id: string }) {
       <div className="flex flex-wrap items-center gap-2">
         <Badge>{home(`types.${c.type}`)}</Badge>
         {c.season_number != null && c.episode_number != null && <Badge variant="outline">{home("seasonEpisode", { season: c.season_number, episode: c.episode_number })}</Badge>}
+        {c.type === "history" && c.episode_number != null && <Badge variant="outline">{home("episode", { episode: c.episode_number })}</Badge>}
         {c.production_year && <Badge variant="outline">{c.production_year}</Badge>}
         {c.duration_seconds != null && <Badge variant="outline"><bdi dir="ltr">{formatDuration(c.duration_seconds)}</bdi></Badge>}
       </div>
@@ -120,7 +122,7 @@ export async function Watch({ id }: { id: string }) {
             <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(260px,100%),1fr))] gap-x-6 gap-y-10">
               {related.map((item) => (
                 <li key={item.id} data-card>
-                  {item.type === "documentary" ? <FilmCard film={item} /> : item.type === "podcast" ? <EpisodeCard item={item} show={item.shows?.[`name_${lang}`]} /> : <ClapperCard item={item} show={item.shows?.[`name_${lang}`]} />}
+                  {item.type === "documentary" ? <FilmCard film={item} /> : item.type === "podcast" ? <EpisodeCard item={item} show={item.shows?.[`name_${lang}`]} /> : item.type === "sketch" ? <ClapperCard item={item} show={item.shows?.[`name_${lang}`]} /> : <StoryCard item={item} show={item.shows?.[`name_${lang}`]} />}
                 </li>
               ))}
             </ul>

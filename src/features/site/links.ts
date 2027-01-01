@@ -4,6 +4,7 @@ export const links = [
   ["/documentaries", "documentaries"],
   ["/podcasts", "podcasts"],
   ["/sketches", "sketches"],
+  ["/history", "history"],
   ["/about", "about"],
 ] as const;
 
